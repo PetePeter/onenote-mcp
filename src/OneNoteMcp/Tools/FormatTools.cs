@@ -141,6 +141,7 @@ public static class FormatTools
             fileType = result.FileType,
             is2007 = result.Is2007,
             isCurrent = result.IsCurrent,
+            ffv = result.Ffv,
             detail = result.Detail,
         });
 
@@ -149,6 +150,7 @@ public static class FormatTools
     {
         OneNoteFileFormat.Current2010Plus => "current2010Plus",
         OneNoteFileFormat.Legacy2007 => "legacy2007",
+        OneNoteFileFormat.UnknownVersion => "unknownVersion",
         _ => "notOneNoteFile",
     };
 

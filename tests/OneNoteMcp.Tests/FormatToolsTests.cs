@@ -32,6 +32,7 @@ public class FormatToolsDetectTests
 
             Assert.Equal("current2010Plus", doc.GetProperty("format").GetString());
             Assert.Equal("section", doc.GetProperty("fileType").GetString());
+            Assert.Equal(42, doc.GetProperty("ffv").GetInt32());
             Assert.True(doc.GetProperty("isCurrent").GetBoolean());
             Assert.False(doc.GetProperty("is2007").GetBoolean());
         }
@@ -53,6 +54,25 @@ public class FormatToolsDetectTests
             Assert.Equal("legacy2007", doc.GetProperty("format").GetString());
             Assert.True(doc.GetProperty("is2007").GetBoolean());
             Assert.False(doc.GetProperty("isCurrent").GetBoolean());
+        }
+        finally
+        {
+            TryDelete(path);
+        }
+    }
+
+    [Fact]
+    public void DetectFormat_2007SectionFile_ReportsIs2007AndItsFfv()
+    {
+        // P-2391: a 2007 section has the 2010 guidFileFormat; only its ffv (27) tells them apart.
+        var path = WriteHeaderFile(OneFileFormatSniffer.FileTypeSection, OneFileFormatSniffer.FileFormatRevisionStore, 27);
+        try
+        {
+            var doc = Parse(FormatTools.DetectFormat(FixtureNotebook.TestVersion, path));
+
+            Assert.Equal("legacy2007", doc.GetProperty("format").GetString());
+            Assert.True(doc.GetProperty("is2007").GetBoolean());
+            Assert.Equal(27, doc.GetProperty("ffv").GetInt32());
         }
         finally
         {
@@ -92,11 +112,13 @@ public class FormatToolsDetectTests
         Assert.False(string.IsNullOrWhiteSpace(doc.GetProperty("detail").GetString()));
     }
 
-    private static string WriteHeaderFile(Guid fileType, Guid fileFormat)
+    private static string WriteHeaderFile(Guid fileType, Guid fileFormat, uint ffv = 42)
     {
         var header = new byte[OneFileFormatSniffer.HeaderLength];
         fileType.ToByteArray().CopyTo(header, 0);
         fileFormat.ToByteArray().CopyTo(header, 48);
+        for (var offset = 64; offset < 80; offset += 4)
+            BitConverter.GetBytes(ffv).CopyTo(header, offset);
         var path = Path.Combine(Path.GetTempPath(), $"detect-{Guid.NewGuid():N}.one");
         File.WriteAllBytes(path, header);
         return path;
