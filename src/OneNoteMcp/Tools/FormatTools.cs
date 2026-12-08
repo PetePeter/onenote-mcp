@@ -150,6 +150,7 @@ public static class FormatTools
     {
         OneNoteFileFormat.Current2010Plus => "current2010Plus",
         OneNoteFileFormat.Legacy2007 => "legacy2007",
+        OneNoteFileFormat.UnknownVersion => "unknownVersion",
         _ => "notOneNoteFile",
     };
 

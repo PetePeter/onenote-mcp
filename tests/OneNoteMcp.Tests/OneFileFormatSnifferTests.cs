@@ -90,6 +90,24 @@ public class OneFileFormatSnifferTests
         Assert.Contains("27", result.Detail);
     }
 
+    [Theory]
+    [InlineData(0u)]
+    [InlineData(26u)]
+    [InlineData(28u)]
+    [InlineData(41u)]
+    public void Sniff_SectionWithAnUnknownFfv_ClassifiesUnknownVersion(uint ffv)
+    {
+        var header = BuildHeader(OneFileFormatSniffer.FileTypeSection, OneFileFormatSniffer.FileFormatRevisionStore, ffv);
+
+        var result = OneFileFormatSniffer.Sniff(header);
+
+        Assert.Equal(OneNoteFileFormat.UnknownVersion, result.Format);
+        Assert.Equal((int)ffv, result.Ffv);
+        Assert.False(result.Is2007);
+        Assert.False(result.IsCurrent);
+        Assert.True(result.IsOneNoteFile);
+    }
+
     [Fact]
     public void Sniff_TableOfContentsWithFfv27_ClassifiesCurrent_AsTheFormatIsShared()
     {

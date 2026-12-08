@@ -15,6 +15,10 @@ public enum OneNoteFileFormat
 
     /// <summary>The documented 2010+ revision-store format.</summary>
     Current2010Plus,
+
+    /// <summary>A OneNote section whose file format version is neither 2007 (27) nor 2010+ (42 or more),
+    /// e.g. a damaged header: never treated as convertible.</summary>
+    UnknownVersion,
 }
 
 /// <summary>
@@ -51,7 +55,10 @@ public static class OneFileFormatSniffer
     /// <summary>Offset of ffvOldestCodeThatMayReadThisFile (uint32, little-endian).</summary>
     private const int FfvOffset = 76;
 
-    /// <summary>The ffv of a 2010+ section; a 2007 section has 27 (0x1B).</summary>
+    /// <summary>The ffv of a 2007 section.</summary>
+    public const int Ffv2007 = 27;
+
+    /// <summary>The ffv of a 2010+ section.</summary>
     public const int Ffv2010 = 42;
 
     /// <summary>guidFileType marking a section (.one).</summary>
@@ -102,11 +109,18 @@ public static class OneFileFormatSniffer
                     fileTypeLabel,
                     $"Revision-store section with file format version {ffv} (2010+).",
                     ffv);
+            if (ffv == Ffv2007)
+                return new OneFileFormatResult(
+                    OneNoteFileFormat.Legacy2007,
+                    fileTypeLabel,
+                    $"Revision-store section with file format version {ffv} (2007) — legacy/2007; OneNote 2016 may " +
+                    "still open & convert it.",
+                    ffv);
             return new OneFileFormatResult(
-                OneNoteFileFormat.Legacy2007,
+                OneNoteFileFormat.UnknownVersion,
                 fileTypeLabel,
-                $"Revision-store section with file format version {ffv} (2007 writes 27; 2010+ writes {Ffv2010}) — " +
-                "legacy/2007; OneNote 2016 may still open & convert it.",
+                $"Revision-store section with an unknown file format version {ffv} (2007 writes {Ffv2007}, 2010+ " +
+                $"{Ffv2010} or more); the header may be damaged.",
                 ffv);
         }
 
