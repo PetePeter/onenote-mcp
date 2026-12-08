@@ -141,6 +141,7 @@ public static class FormatTools
             fileType = result.FileType,
             is2007 = result.Is2007,
             isCurrent = result.IsCurrent,
+            ffv = result.Ffv,
             detail = result.Detail,
         });
 
